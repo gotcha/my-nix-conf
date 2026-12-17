@@ -89,7 +89,7 @@
     }:
     let
       darwinSystem = "aarch64-darwin";
-      linuxSystem = "x86_64-linux";
+      linuxSystem = "aarch64-linux";
       configuration = ./configuration.nix;
       lib = nixpkgs.lib;
       sourceRegistry = import ./agent-source-registry.nix;

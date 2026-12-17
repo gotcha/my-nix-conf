@@ -18,9 +18,9 @@ The Omarchy branch primarily refactors the Mac configuration into shared and pla
 | Target | Platform | What it manages |
 |---|---|---|
 | `darwinConfigurations.gotcha-M2` | Apple Silicon macOS | Full nix-darwin system, Home Manager, Homebrew applications, launchd services, macOS preferences |
-| `homeConfigurations.omarchy` | `x86_64-linux` | Standalone Home Manager user environment on an existing Arch/Omarchy installation |
-| `packages.x86_64-linux.nhswitch` | Omarchy Linux | Validated build/switch wrapper using the pinned Home Manager |
-| `packages.x86_64-linux.home-manager` | Omarchy Linux | Pinned Home Manager executable |
+| `homeConfigurations.omarchy` | `aarch64-linux` | Standalone Home Manager user environment on an existing ARM64 Arch/Omarchy installation |
+| `packages.aarch64-linux.nhswitch` | Omarchy Linux | Validated build/switch wrapper using the pinned Home Manager |
+| `packages.aarch64-linux.home-manager` | Omarchy Linux | Pinned Home Manager executable |
 
 Omarchy does **not** install NixOS, replace Arch, manage the bootloader, or take ownership of the Omarchy desktop.
 

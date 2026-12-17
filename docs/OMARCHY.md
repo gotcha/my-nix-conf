@@ -10,13 +10,16 @@ Read [the security boundaries](SECURITY.md) before applying the configuration.
 2. Use the non-root login created by the Omarchy installer. The installer reserves the name `omarchy`; do not substitute that name for your login.
 3. Install the Nix package manager by following [the Nix installation instructions](https://nix.dev/install-nix). Review any installer before running it. Supply your administrator password only to the installer you chose.
 4. Enable `nix-command` and `flakes` according to that Nix installation's documentation. This bootstrap step is host administration, not part of Home Manager.
-5. Confirm that Nix works as your normal login.
+5. Confirm that Nix works as your normal login and reports ARM64 Linux.
 
 	```sh
 	nix --version
+	nix eval --impure --expr 'builtins.currentSystem'
 	id -un
 	printf '%s\n' "$HOME"
 	```
+
+	The platform command must print `"aarch64-linux"`. This configuration does not provide an `x86_64-linux` Home Manager output.
 
 Nix installation, OS accounts, disks, the bootloader, and host services remain owner actions. This repository does not automate them.
 

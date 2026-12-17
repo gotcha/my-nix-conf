@@ -22,7 +22,7 @@ bash -n scripts/omarchy-home-switch.sh scripts/test-account-wrapper.sh scripts/i
 nix build --no-link .#checks.aarch64-darwin.omarchy-account-tests
 nix build --no-link .#checks.aarch64-darwin.omarchy-recipe-tests
 nix build --no-link .#checks.aarch64-darwin.omarchy-static
-nix eval --raw .#checks.x86_64-linux.omarchy-home.drvPath
+nix eval --raw .#checks.aarch64-linux.omarchy-home.drvPath
 darwin-rebuild build --impure --flake .#gotcha-M2
 git diff --check
 ```
@@ -51,7 +51,7 @@ nix build --print-out-paths --no-link .#checks.aarch64-darwin.omarchy-static
 jq . "$(nix eval --raw .#checks.aarch64-darwin.omarchy-static.outPath)"
 ```
 
-The pure fixture is available as `legacyPackages.x86_64-linux.omarchy-test.config`. Its `checks.x86_64-linux.omarchy-home.drvPath` evaluation shows the pinned Home Manager generation derivation. The fixture does not expose a switchable test login. A `.drvPath` evaluation is not a Linux build.
+The pure fixture is available as `legacyPackages.aarch64-linux.omarchy-test.config`. Its `checks.aarch64-linux.omarchy-home.drvPath` evaluation shows the pinned Home Manager generation derivation. The fixture does not expose a switchable test login. A `.drvPath` evaluation is not a Linux build.
 
 Inspect a live output's account binding without building it. Direct evaluation uses your current environment and is not a substitute for the account-validating wrapper.
 
@@ -72,15 +72,21 @@ The final non-activated Mac system build succeeded at:
 /nix/store/xfjmjghpgvmmwp4wzhxxfdl5f6dsqj30-darwin-system-27.05.1722c66
 ```
 
-A post-rollback pure Linux fixture evaluation also succeeded and produced a Home Manager generation `.drv` path. This records evaluation only; it does not establish a Linux build.
+A post-rollback pure x86_64-linux fixture evaluation also succeeded before the ARM64 target change and produced a Home Manager generation `.drv` path. This records historical evaluation only; it does not establish a Linux build.
 
 All three Darwin checks built successfully: 20 evaluated static assertions, the complete mocked account suite, and the recipe-installer behavior suite. The symlink regression failed against the prior `cp -f` behavior because it changed the external target, then passed against the safe installer. Commit-failure probes at invocations 2, 3, and 4 failed against the pre-rollback installer; after the fix, all four probes restored the complete initial destination and backup state, and the no-fault control passed. The first-commit failure was already non-mutating because no earlier rename had occurred.
 
 The generated Linux wrapper contains the pinned Home Manager executable, repository source, and complete optional-source registry. Its switch mode forwards `--flake <source>#omarchy --impure -b backup`. The user-installed `nhswitch` points to that repository's `nhswitch` package. Mock execution, not a real Linux activation, verified the argument forwarding. Recipe activation and its backups were not run on the live Mac or in a VM.
 
+## ARM64 target verification
+
+Before the target change, evaluating `checks.aarch64-linux.omarchy-home.drvPath` failed because that system output did not exist. After the change, the complete ARM64 Home Manager fixture and the `packages.aarch64-linux.home-manager` and `packages.aarch64-linux.nhswitch` derivations evaluated successfully. The live `homeConfigurations.omarchy` output also evaluated with a fixed test identity and without optional sources. The generated wrapper declares `system = "aarch64-linux"`, and its Maple service references the ARM64 Maple package with the unchanged security arguments.
+
+All three Darwin checks were executed again. The non-activating Darwin build succeeded and produced the same system output as above. These checks do not build or execute ARM64 Linux programs.
+
 ## Not verified here
 
-No Linux package or Home Manager generation was built. Nix reported no configured remote builder. Pure evaluation and Darwin-hosted module inspection do not establish x86_64-linux compilation or binary compatibility.
+No Linux package or Home Manager generation was built. Nix reported no configured remote builder. Pure evaluation and Darwin-hosted module inspection do not establish aarch64-linux compilation or binary compatibility.
 
 No VM was accessed or activated. The following behavior still requires VM checks:
 
