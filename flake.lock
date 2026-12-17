@@ -369,19 +369,6 @@
         "type": "github"
       }
     },
-    "maple-cask": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1774449080,
-        "narHash": "sha256-75QyoMmJ9y+B1haQQ8Yyf5xENy3pTc7kq0/xrrW2Djo=",
-        "path": "/Users/gotcha/co/maple-cask",
-        "type": "path"
-      },
-      "original": {
-        "path": "/Users/gotcha/co/maple-cask",
-        "type": "path"
-      }
-    },
     "nix": {
       "inputs": {
         "flake-compat": [
@@ -625,7 +612,6 @@
         "homebrew-humanlayer": "homebrew-humanlayer",
         "homebrew-zmx": "homebrew-zmx",
         "llm-agents": "llm-agents",
-        "maple-cask": "maple-cask",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nix-index-database": "nix-index-database",
