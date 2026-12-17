@@ -59,7 +59,7 @@ The pinned `flake.lock` selects Home Manager and the package sources. `nix run .
 3. Inspect the files that Home Manager proposes to manage.
 
 	```sh
-	find result/home-files -type l -printf '%P\n' | sort
+	find -H result/home-files \( -type f -o -type l \) -printf '%P\n' | sort
 	```
 
 	The configuration does not own `~/.bashrc`, `~/.config/hypr`, `~/.config/foot`, `~/.config/omarchy`, themes, or Omarchy plugins. Stop if any planned target conflicts with those exclusions. Read [the test guide](TESTING.md) for the evaluated checks and untested behavior.
@@ -73,7 +73,7 @@ After the build, create a backup outside the repository. These commands copy onl
 ```sh
 backup_dir="$HOME/omarchy-home-backup-$(date +%Y%m%d-%H%M%S)"
 mkdir -m 700 -p "$backup_dir/files"
-find result/home-files -type l -printf '%P\n' | sort > "$backup_dir/managed-targets.txt"
+find -H result/home-files \( -type f -o -type l \) -printf '%P\n' | sort > "$backup_dir/managed-targets.txt"
 if [ -n "${OMARCHY_SKILLS_ROOT:-}" ]; then
   for recipe in \
     poteto-mode.yaml dr-eggbot.yaml poteto-agent.yaml comment-sicko.yaml \
