@@ -9,10 +9,10 @@ let
 
   agentapsApp = pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
     pname = "agentaps";
-    version = "0.5.2";
+    version = "0.8.0";
     src = pkgs.fetchurl {
       url = "https://github.com/cachix/agentaps/releases/download/v${finalAttrs.version}/Agentaps_${finalAttrs.version}_aarch64.dmg";
-      hash = "sha256-IJUE4QrDiTWfSYpwr8FlwU6GLihode/2rSohQQd7sKo=";
+      hash = "sha256-LNcls5lm+3TG1uf1A7VMHE34oada+tICEZ3fY6witRY=";
     };
     # undmg cannot read APFS DMGs (libdmg-hfsplus is HFS+-only); 7zz >= 24.09
     # walks the APFS volume directly. -sns- skips NTFS-style provenance

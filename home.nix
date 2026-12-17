@@ -24,26 +24,26 @@ let
 
   # absolute path to a local zc.buildout checkout (impure but handy),
   # or a fetchFromGitHub once the branch lands upstream
-  buildoutCheckout = /Users/gotcha/co/buildout-grammar;
-  buildoutNvim = pkgs.stdenv.mkDerivation {
-    pname = "nvim-treesitter-buildout";
-    version = "unstable-2026-09-08";
-    src = buildoutCheckout + /editors/nvim;
-    parserSrc = buildoutCheckout + /tree-sitter-buildout/src;
-    buildPhase = ''
-      runHook preBuild
-      mkdir -p parser
-      cc -O2 -shared -fPIC -o parser/buildout.so \
-        "$parserSrc/parser.c" -I "$parserSrc"
-      runHook postBuild
-    '';
-    installPhase = ''
-      runHook preInstall
-      mkdir -p $out
-      cp -r ftdetect ftplugin queries parser $out/
-      runHook postInstall
-    '';
-  };
+  # buildoutCheckout = /Users/gotcha/co/buildout-grammar;
+  # buildoutNvim = pkgs.stdenv.mkDerivation {
+  #   pname = "nvim-treesitter-buildout";
+  #   version = "unstable-2026-09-08";
+  #   src = buildoutCheckout + /editors/nvim;
+  #   parserSrc = buildoutCheckout + /tree-sitter-buildout/src;
+  #   buildPhase = ''
+  #     runHook preBuild
+  #     mkdir -p parser
+  #     cc -O2 -shared -fPIC -o parser/buildout.so \
+  #       "$parserSrc/parser.c" -I "$parserSrc"
+  #     runHook postBuild
+  #   '';
+  #   installPhase = ''
+  #     runHook preInstall
+  #     mkdir -p $out
+  #     cp -r ftdetect ftplugin queries parser $out/
+  #     runHook postInstall
+  #   '';
+  # };
   # OpenAI-compatible local proxy into Maple's attested TEE (trymaple.ai),
   # built from source (proxy/ crate of the Maple monorepo).
   mapleProxy = pkgs.rustPlatform.buildRustPackage rec {
@@ -138,6 +138,7 @@ in
     nhswitch
     reloadzsh
     (with inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; goose-cli)
+    brave
   ];
 
   # Home Manager is pretty good at managing dotfiles. The primary way to manage
@@ -195,6 +196,9 @@ in
 
   programs.zsh.enable = true;
   programs.zsh.initContent = lib.mkOrder 1500 ''
+      if [ -n "$REX_BIN_DIR" ]; then
+	export PATH="$REX_BIN_DIR:$PATH"
+      fi
       bindkey "^Xa" beginning-of-line
       # private env vars (GHCR_TOKEN, ...) live outside the nix repo
       [[ -f ~/.config/zsh/private-env ]] && source ~/.config/zsh/private-env
@@ -204,7 +208,6 @@ in
   programs.zsh.dotDir = "${config.xdg.configHome}/zsh";
   programs.zsh.syntaxHighlighting.enable = true;
   programs.zsh.history.save = 2000000;
-  programs.zsh.history.size = 2000000;
   programs.zsh.historySubstringSearch.enable = true;
   programs.zsh.sessionVariables = {
     EDITOR = "nvim";
@@ -280,7 +283,7 @@ in
     nvim-web-devicons
     avante-nvim
     which-key-nvim
-    { plugin = buildoutNvim; }
+    # { plugin = buildoutNvim; }
   ];
   programs.neovim.extraConfig = ''
     set autochdir

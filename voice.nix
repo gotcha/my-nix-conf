@@ -14,7 +14,7 @@
   # system-owned dictionaries with whole-dict activation writes.
   system.defaults.CustomUserPreferences = {
     "com.apple.assistant.support" = {
-      "Dictation Enabled" = true;
+      "Dictation Enabled" = false;
     };
     # English-only dictation: fr_BE was removed (no offline support).
     # Note: the dictation-language UI rewrites DictationIMPreferredLanguageIdentifiers
@@ -30,6 +30,7 @@
     # mapping: https://macos-defaults.com/keyboard/applefnusagetype.html
     # "press twice" wording: https://support.apple.com/guide/mac-help/use-dictation-to-enter-text-mh40584/mac
     "com.apple.HIToolbox" = {
+      AppleDictationAutoEnable = 0;
       AppleFnUsageType = 3;
     };
   };
