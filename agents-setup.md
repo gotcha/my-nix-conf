@@ -13,11 +13,19 @@ How this machine's goose agent setup is assembled and kept current. Read this be
 
 ## How it is wired (`skills.nix`)
 
-`skills.nix` (home-manager module, imported from `home.nix`) does three things:
+`skills.nix` is a Home Manager module imported from `home.nix` on the Mac and `home/linux.nix` in the Omarchy VM. It does three things on each host:
 
-1. **Skills**: symlinks each listed directory of `~/co/poteto-mode-port/skills/<name>` into `~/.agents/skills/<name>` as an out-of-store symlink. Live checkout = instant edits, but the WORD LIST in `skills.nix` is the registry — a new skill only reaches agents after its name is added there and you switch. Adding a skill: edit the port repo (or sync upstream), add the name to the sorted list in `skills.nix`, `darwin-rebuild switch` (needs your sudo).
-2. **Goose config**: symlinks `hints/pstack-models.md` → `~/.config/goose/pstack-models.md` and the canonical `AGENTS.md` → `~/.config/goose/AGENTS.md`.
-3. **Recipes/agents**: an activation script COPIES (not symlinks — goose's loader uses `O_NOFOLLOW`, symlinks get `ELOOP`) `poteto-mode.yaml`, `poteto-agent.yaml`, `comment-sicko.yaml`, `dr-eggbot.yaml` and all `gt-*.yaml` from `~/co/poteto-mode-port/{recipes,agents}` into `~/.config/goose/recipes/`. Copies refresh on each switch; recipe edits in the port repo go live at the next switch.
+1. **Skills**: symlinks each listed directory of `~/co/poteto-mode-port/skills/<name>` into `~/.agents/skills/<name>` as an out-of-store symlink. Live checkout = instant edits, but `agent-source-registry.nix` is the registry shared by Home Manager and the Linux validator — a new skill only reaches agents after its name is added there and you switch. Adding a skill: edit the port repo (or sync upstream), add the name to the sorted list in the registry, `darwin-rebuild switch` (needs your sudo).
+2. **Goose config**: symlinks `hints/pstack-models.md` → `~/.config/goose/pstack-models.md` and a host-specific rules file → `~/.config/goose/AGENTS.md`. The Mac uses the canonical `AGENTS.md`; Linux uses `AGENTS-OMARCHY.md`.
+3. **Recipes/agents**: an activation script COPIES (not symlinks — goose's loader uses `O_NOFOLLOW`, symlinks get `ELOOP`) `poteto-mode.yaml`, `poteto-agent.yaml`, `comment-sicko.yaml`, `dr-eggbot.yaml` and all `gt-*.yaml` from `~/co/poteto-mode-port/{recipes,agents}` into `~/.config/goose/recipes/`. Copies refresh on each switch; recipe edits in the port repo go live at the next switch. The installer preserves existing destinations with numbered backups, replaces destination symlinks rather than writing through them, and rolls back the current invocation if a commit rename fails.
+
+### Source roots on each host
+
+The Mac sets `agentSources.root` to `~/co`. Its existing workflow keeps live skill checkouts there and refreshes copied recipes on the next Darwin switch.
+
+Linux does not assume a username or a checkout location. Set `OMARCHY_SKILLS_ROOT` to an absolute parent containing manually cloned and reviewed `skills` and `poteto-mode-port` directories. Build or apply the configuration with `nix run .#nhswitch -- build` or `nix run .#nhswitch -- switch` as the normal VM user. A null root disables all checkout-backed skill links and recipe copies. No clone or network operation occurs for these optional sources during activation.
+
+Read [the Omarchy application guide](docs/OMARCHY.md), [the source and security boundaries](docs/SECURITY.md), and [the verification guide](docs/TESTING.md) before working in the VM. The Mac's machine rules and Darwin switch commands do not apply there.
 
 ## Where the gt-* crowd comes from
 
@@ -34,6 +42,6 @@ The port repo pins upstream in `PORTING.md` (header line: commit + plugin versio
 5. validate: `goose recipe validate` on all yamls, `goose skills list` count, frontmatter `name`+`description` only
 6. update the pin in `PORTING.md` + counts in `README.md`; commit on a branch, review, merge
 
-Then on this machine: add/remove names in the `skills.nix` list to match `ls skills/`, `darwin-rebuild build --impure --flake <worktree>` to verify, and hand the owner the switch line. `agents-setup.md` (this file) rides along whenever the mechanism changes.
+Then on this machine: add/remove names in `agent-source-registry.nix` to match `ls skills/`, `darwin-rebuild build --impure --flake <worktree>` to verify, and hand the owner the switch line. `agents-setup.md` (this file) rides along whenever the mechanism changes.
 
 Current synced pin: see `PORTING.md` in the port repo (source of truth for the number).
